@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register | SpeakPal</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="auth-page">
+
+  <a href="/index.html" class="logo auth-logo">
+    <span class="logo-mark">✦</span>SpeakPal
+  </a>
+
+  <div class="auth-card">
+    <div class="auth-icon">✨</div>
+    <h1>Create account</h1>
+    <p>Start practicing with intelligent mock interviews</p>
+
+    <form id="registerForm">
+      <label for="name">Full Name</label>
+      <input type="text" id="name" placeholder="Jayashrri" required value="Jayashrri">
+
+      <label for="email">Email Address</label>
+      <input type="email" id="email" placeholder="name@example.com" required>
+
+      <label for="password">Password</label>
+      <input type="password" id="password" placeholder="••••••••" required>
+
+      <label for="confirm_password">Confirm Password</label>
+      <input type="password" id="confirm_password" placeholder="••••••••" required>
+
+      <button type="submit" id="regBtn" class="btn btn-primary full">Create Account →</button>
+    </form>
+
+    <div class="divider"><span>OR</span></div>
+
+    <p class="small">Already have an account? <a href="/login.html">Sign In</a></p>
+    <a href="/index.html" class="back-link">← Back to home</a>
+  </div>
+
+  <script src="/static/js/script.js"></script>
+  <script>
+    document.getElementById("registerForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      
+      const btn = document.getElementById("regBtn");
+      const name = document.getElementById("name").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const confirmPassword = document.getElementById("confirm_password").value;
+
+      if (password !== confirmPassword) {
+        alert("Passwords do not match!");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerText = "Creating account...";
+
+      fetch("/api/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: name, email: email, password: password })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          // Immediately redirect straight to dashboard
+          window.location.href = "/dashboard.html";
+        } else {
+          alert(data.message || "Registration failed. Try logging in.");
+          btn.disabled = false;
+          btn.innerText = "Create Account →";
+        }
+      })
+      .catch(err => {
+        console.error(err);
+        alert("Server error. Check terminal.");
+        btn.disabled = false;
+        btn.innerText = "Create Account →";
+      });
+    });
+  </script>
+</body>
+</html>

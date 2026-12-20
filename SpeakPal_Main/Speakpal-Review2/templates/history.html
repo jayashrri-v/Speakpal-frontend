@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Interview History | SpeakPal</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <style>
+    .history-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 10px 24px;
+      box-shadow: 0 4px 18px rgba(63,95,74,.03);
+    }
+    .history-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .history-row:last-child {
+      border-bottom: none;
+    }
+    .history-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .history-icon-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--pale);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+    }
+    .history-score-badge {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--green);
+    }
+    .empty-history-box {
+      text-align: center;
+      padding: 50px 20px;
+      color: var(--muted);
+      font-size: 14.5px;
+    }
+    .user-nav-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--pale);
+      color: var(--green);
+      display: inline-grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      text-decoration: none;
+      border: 1.5px solid var(--border);
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .user-nav-avatar:hover {
+      background: #DDE8D9;
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar dashboard-nav">
+    <a class="logo" href="/index.html"><span class="logo-mark">✦</span>SpeakPal</a>
+    <div class="nav-links">
+      <a href="/dashboard.html">Dashboard</a>
+      <a href="/interview-select.html">Practice</a>
+      <a class="active" href="/history.html">History</a>
+      <a href="/progress.html">Progress</a>
+    </div>
+    <div id="authNavContainer" style="display: flex; align-items: center;">
+      <a id="navLoginBtn" class="btn btn-outline" href="/login.html" style="padding: 7px 16px; font-size: 13px; display: none;">Sign In</a>
+      <a id="navUserAvatar" class="user-nav-avatar" href="/profile.html" title="View Profile">U</a>
+    </div>
+  </nav>
+
+  <div class="back-row">
+    <button class="back-btn" type="button" onclick="window.location.href='/dashboard.html'">← Back</button>
+  </div>
+
+  <main class="container" style="max-width: 1000px; padding-top: 25px;">
+    <div class="page-heading" style="margin-bottom: 24px;">
+      <span class="eyebrow">MY INTERVIEWS</span>
+      <h1 style="font-size: 32px; color: var(--dark); margin: 6px 0;">Interview History</h1>
+      <p style="color: var(--muted); font-size: 14.5px;">Review your previous practice sessions and scores.</p>
+    </div>
+
+    <div class="history-card" id="historyCard">
+      <div id="historyListContainer">
+        <div class="empty-history-box">Loading your interview sessions...</div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/static/js/script.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      try {
+        const res = await fetch("/api/user-history");
+        const data = await res.json();
+        const container = document.getElementById("historyListContainer");
+
+        if (!data.history || data.history.length === 0) {
+          container.innerHTML = `
+            <div class="empty-history-box">
+              <p style="margin-bottom: 12px;">No interview sessions recorded yet.</p>
+              <a href="/interview-select.html" class="btn btn-primary" style="padding: 10px 22px;">Start First Interview →</a>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = "";
+        data.history.forEach(item => {
+          const row = document.createElement("div");
+          row.className = "history-row";
+          row.innerHTML = `
+            <div class="history-left">
+              <div class="history-icon-badge">${item.icon}</div>
+              <div>
+                <strong style="display:block; font-size:15px; color:var(--dark);">${item.category} Interview</strong>
+                <small style="color:var(--muted); font-size:12.5px;">${item.date} · ${item.questions} questions</small>
+              </div>
+            </div>
+            <div class="history-score-badge">${item.score}%</div>
+          `;
+          container.appendChild(row);
+        });
+
+      } catch (err) {
+        console.error("Failed to load interview history:", err);
+        document.getElementById("historyListContainer").innerHTML = `
+          <div class="empty-history-box">Could not load history. Please try again.</div>
+        `;
+      }
+    });
+  </script>
+</body>
+</html>

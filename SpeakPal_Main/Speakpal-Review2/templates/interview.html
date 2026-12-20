@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Mock Interview | SpeakPal</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <style>
+    .interview-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .side-nav-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+    }
+    .main-question-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 34px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+    }
+    .input-mode-controls {
+      display: flex;
+      gap: 10px;
+      margin: 18px 0 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .btn-mode {
+      padding: 9px 18px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #FAF8F5;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.2s ease;
+    }
+    .btn-mode.active-typing {
+      border-color: var(--green);
+      background: #FFFFFF;
+      color: var(--dark);
+    }
+    .btn-mode.recording {
+      border-color: #B33939;
+      background: #F9EBEA;
+      color: #922B21;
+      animation: pulseRecord 1.5s infinite;
+    }
+    @keyframes pulseRecord {
+      0% { box-shadow: 0 0 0 0 rgba(179, 57, 57, 0.3); }
+      70% { box-shadow: 0 0 0 8px rgba(179, 57, 57, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(179, 57, 57, 0); }
+    }
+    .btn-assist {
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px solid #D1DCD2;
+      background: var(--pale);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--dark);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-assist:hover {
+      background: #DCE7DA;
+    }
+    .btn-assist-skip {
+      background: #FFF5F5;
+      border-color: #F5D3D3;
+      color: #A93226;
+    }
+    .btn-assist-skip:hover {
+      background: #FDE8E8;
+    }
+    .hint-drawer {
+      display: none;
+      background: #F6F9F5;
+      border-left: 4px solid var(--green);
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin: 14px 0;
+      font-size: 13.5px;
+      color: #27372D;
+      line-height: 1.55;
+    }
+    .answer-textarea {
+      width: 100%;
+      min-height: 190px;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 15px;
+      color: #1F2723;
+      background: #FCFCF9;
+      outline: none;
+      resize: vertical;
+      line-height: 1.6;
+      box-sizing: border-box;
+      transition: border-color 0.2s;
+    }
+    .answer-textarea:focus {
+      border-color: var(--green);
+      background: #FFFFFF;
+    }
+    .action-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+    }
+    .user-nav-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--pale);
+      color: var(--green);
+      display: inline-grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      text-decoration: none;
+      border: 1.5px solid var(--border);
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .user-nav-avatar:hover {
+      background: #DDE8D9;
+      transform: scale(1.05);
+    }
+    @media(max-width: 800px) {
+      .interview-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar dashboard-nav">
+    <a class="logo" href="/index.html"><span class="logo-mark">✦</span>SpeakPal</a>
+    <div class="nav-links">
+      <a href="/dashboard.html">Dashboard</a>
+      <a class="active" href="/interview-select.html">Practice</a>
+      <a href="/history.html">History</a>
+      <a href="/progress.html">Progress</a>
+    </div>
+    <div id="authNavContainer" style="display: flex; align-items: center;">
+      <a id="navLoginBtn" class="btn btn-outline" href="/login.html" style="padding: 7px 16px; font-size: 13px; display: none;">Sign In</a>
+      <a id="navUserAvatar" class="user-nav-avatar" href="/profile.html" title="View Profile">U</a>
+    </div>
+  </nav>
+
+  <div class="back-row">
+    <button class="back-btn" type="button" onclick="window.location.href='/interview-select.html'">← Exit Practice</button>
+  </div>
+
+  <main class="container" style="max-width: 1080px; padding-top: 25px;">
+    <div class="page-heading" style="margin-bottom: 22px;">
+      <span class="eyebrow" id="interviewTrack">PRACTICE INTERVIEW</span>
+      <h1 id="questionCounter" style="font-size: 30px; margin-top: 4px;">Loading...</h1>
+    </div>
+
+    <div class="interview-grid">
+      <div class="side-nav-card">
+        <span class="eyebrow">UP NEXT</span>
+        <p id="upNextPreview" style="font-size: 13.5px; color: var(--muted); margin-top: 6px; line-height: 1.45;">Loading next prompt...</p>
+      </div>
+
+      <div class="main-question-card">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span class="eyebrow" id="qBadge">QUESTION 1</span>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="btn-assist" id="toggleHintBtn" onclick="toggleHint()">💡 Need a Hint?</button>
+            <button type="button" class="btn-assist btn-assist-skip" onclick="skipOrDontKnow()">🤔 I Don't Know / Skip</button>
+          </div>
+        </div>
+
+        <h2 id="qText" style="font-size: 24px; color: var(--dark); margin: 8px 0 12px 0;">Loading question...</h2>
+
+        <div id="hintBox" class="hint-drawer">
+          <strong style="color: var(--green); display: block; margin-bottom: 4px;">💡 Guided Clue & Key Concepts:</strong>
+          <span id="hintContent">Hints for this question will appear here...</span>
+        </div>
+
+        <div class="input-mode-controls">
+          <button type="button" id="typeModeBtn" class="btn-mode active-typing">⌨️ Keyboard</button>
+          <button type="button" id="voiceToggleBtn" class="btn-mode">🎙️ Voice Dictation</button>
+          <span id="liveStatus" style="font-size: 12.5px; font-weight: 600; color: var(--muted); margin-left: auto;">Ready for answer</span>
+        </div>
+
+        <textarea 
+          id="answerText" 
+          class="answer-textarea" 
+          placeholder="You can type here directly, or click 'Voice Dictation' to dictate with your microphone..."></textarea>
+
+        <div class="action-row">
+          <span id="wordCounter" style="font-size: 12.5px; color: var(--muted);">0 words</span>
+          <button type="button" id="submitBtn" class="btn btn-primary" onclick="handleAnswerSubmission(false)" style="padding: 12px 28px;">Submit Answer →</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/static/js/script.js"></script>
+  <script>
+    const FALLBACK_QUESTION_BANKS = {
+      Technical: [
+        "Explain the difference between SQL and NoSQL databases, and when you would choose one over the other.",
+        "What is the role of RESTful APIs in modern web applications, and what are idempotent HTTP methods?",
+        "How do you manage version control and resolve complex merge conflicts in Git?",
+        "Describe Object-Oriented Programming (OOP) principles and how inheritance differs from composition.",
+        "What is the difference between synchronous and asynchronous execution, and how does event looping work?"
+      ],
+      HR: [
+        "Tell me about yourself, your educational background, and what drives your passion in this field.",
+        "What are your greatest professional strengths, and how have they helped you succeed in previous projects?",
+        "Describe a high-pressure situation or conflict you faced in a team and how you resolved it constructively.",
+        "Where do you see yourself professionally in the next three to five years?",
+        "Why are you interested in joining our organization, and what unique value do you bring to this role?"
+      ],
+      DataScience: [
+        "What is the fundamental difference between supervised, unsupervised, and reinforcement learning?",
+        "How do you handle missing values, outliers, and class imbalance in a Pandas training pipeline?",
+        "Explain the trade-off between Precision and Recall. When is Recall more critical than Precision?",
+        "What is overfitting in machine learning models, and what regularization techniques do you use to mitigate it?",
+        "Explain how Gradient Boosting algorithms (like XGBoost or LightGBM) work compared to Random Forests."
+      ],
+      SystemDesign: [
+        "How would you design a scalable rate-limiting service for an API gateway handling millions of requests?",
+        "Explain the key architectural differences between vertical scaling and horizontal scaling.",
+        "What caching strategies (e.g., Cache-Aside, Write-Through) would you implement to minimize database read latencies?",
+        "Describe the CAP theorem and how you would balance consistency versus availability in a distributed system.",
+        "How would you design a distributed message queue system like Apache Kafka or RabbitMQ?"
+      ]
+    };
+
+    const category = sessionStorage.getItem("category") || "Technical";
+    const sessionId = sessionStorage.getItem("session_id") || 1;
+    let questions = [];
+
+    try {
+      const rawStored = sessionStorage.getItem("questions");
+      if (rawStored) {
+        const parsed = JSON.parse(rawStored);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          questions = parsed;
+        }
+      }
+    } catch(e) {
+      console.warn("Could not parse stored questions", e);
+    }
+
+    if (!questions || questions.length === 0) {
+      questions = FALLBACK_QUESTION_BANKS[category] || FALLBACK_QUESTION_BANKS["Technical"];
+    }
+
+    let qIdx = 0;
+    const totalQ = questions.length;
+
+    const trackLabel = document.getElementById("interviewTrack");
+    const qCounter = document.getElementById("questionCounter");
+    const qBadge = document.getElementById("qBadge");
+    const qText = document.getElementById("qText");
+    const upNext = document.getElementById("upNextPreview");
+    const answerBox = document.getElementById("answerText");
+    const wordCounter = document.getElementById("wordCounter");
+    const submitBtn = document.getElementById("submitBtn");
+    const liveStatus = document.getElementById("liveStatus");
+    const hintBox = document.getElementById("hintBox");
+    const hintContent = document.getElementById("hintContent");
+    const toggleHintBtn = document.getElementById("toggleHintBtn");
+    const voiceToggleBtn = document.getElementById("voiceToggleBtn");
+    const typeModeBtn = document.getElementById("typeModeBtn");
+
+    const trackDisplayNames = {
+      "Technical": "TECHNICAL INTERVIEW",
+      "HR": "HR & BEHAVIORAL INTERVIEW",
+      "DataScience": "DATA SCIENCE & AI INTERVIEW",
+      "SystemDesign": "SYSTEM DESIGN INTERVIEW"
+    };
+
+    trackLabel.innerText = trackDisplayNames[category] || `${category.toUpperCase()} INTERVIEW`;
+
+    function loadQuestion(idx) {
+      qCounter.innerText = `Question ${idx + 1} of ${totalQ}`;
+      qBadge.innerText = `QUESTION ${idx + 1}`;
+      qText.innerText = questions[idx];
+
+      if (idx + 1 < totalQ) {
+        upNext.innerText = questions[idx + 1];
+      } else {
+        upNext.innerText = "Final Question — Next is your evaluation feedback summary.";
+      }
+
+      answerBox.value = "";
+      wordCounter.innerText = "0 words";
+      liveStatus.innerText = "Ready for answer";
+      liveStatus.style.color = "var(--muted)";
+      hintBox.style.display = "none";
+      toggleHintBtn.innerText = "💡 Need a Hint?";
+      stopListening();
+    }
+
+    function generateClue(questionText) {
+      const q = questionText.toLowerCase();
+      if (q.includes("sql") || q.includes("nosql") || q.includes("database")) {
+        return "Mention relational tables, strict schema, and ACID compliance for SQL. Contrast with flexible schemas, key-value/document stores, and horizontal scalability for NoSQL.";
+      } else if (q.includes("api") || q.includes("rest") || q.includes("http")) {
+        return "Recall standard HTTP verbs (GET, POST, PUT, DELETE). Explain that idempotent means multiple identical requests have the exact same effect (like GET or PUT).";
+      } else if (q.includes("git") || q.includes("version") || q.includes("conflict")) {
+        return "Discuss feature branches, merging, rebasing, and locating conflicting markers (<<<<<<< HEAD) using tools like Git status, diff, and stash.";
+      } else if (q.includes("oop") || q.includes("inheritance") || q.includes("composition")) {
+        return "Highlight the 4 pillars: Encapsulation, Abstraction, Inheritance, and Polymorphism. Note that 'composition has-a' relationship while 'inheritance is-a' relationship.";
+      } else if (q.includes("supervised") || q.includes("unsupervised") || q.includes("reinforcement")) {
+        return "Supervised uses labeled data (features + targets). Unsupervised finds hidden patterns without labels (like clustering). Reinforcement learns via rewards/penalties.";
+      } else if (q.includes("scale") || q.includes("scaling") || q.includes("load balancer")) {
+        return "Vertical scaling adds more CPU/RAM to a single box (hits physical ceiling). Horizontal scaling adds more machines behind a load balancer for resilience.";
+      } else if (q.includes("yourself") || q.includes("background")) {
+        return "Structure using Past-Present-Future: Brief educational foundation, recent key technical projects, and why this interview role aligns with your career path.";
+      } else if (q.includes("conflict") || q.includes("challenge") || q.includes("pressure")) {
+        return "Use the STAR method (Situation, Task, Action, Result). Emphasize empathy, transparent communication, and finding collaborative consensus.";
+      } else if (q.includes("precision") || q.includes("recall")) {
+        return "Precision is true positives out of all predicted positives (minimizes false alarms). Recall is true positives out of all actual positives (critical for disease detection or fraud).";
+      } else if (q.includes("cache") || q.includes("caching")) {
+        return "Explain in-memory key-value lookups (Redis/Memcached). Contrast Cache-Aside (app checks cache first) with Write-Through (write cache and DB together).";
+      } else {
+        return "Structure your response into 3 parts: 1) High-level definition, 2) A real-world use case or concrete example, and 3) Key pros and cons or engineering trade-offs.";
+      }
+    }
+
+    function toggleHint() {
+      if (hintBox.style.display === "block") {
+        hintBox.style.display = "none";
+        toggleHintBtn.innerText = "💡 Need a Hint?";
+      } else {
+        hintContent.innerText = generateClue(questions[qIdx]);
+        hintBox.style.display = "block";
+        toggleHintBtn.innerText = "💡 Hide Hint";
+      }
+    }
+
+    function skipOrDontKnow() {
+      const confirmSkip = confirm("Not sure about this question? SpeakPal will mark it as skipped with constructive tips, and move straight to the next question.");
+      if (confirmSkip) {
+        answerBox.value = "Candidate passed / indicated unfamiliarity with this topic.";
+        handleAnswerSubmission(true);
+      }
+    }
+
+    answerBox.addEventListener("input", () => {
+      const words = answerBox.value.trim().split(/\s+/).filter(Boolean).length;
+      wordCounter.innerText = `${words} words`;
+    });
+
+    typeModeBtn.addEventListener("click", () => {
+      stopListening();
+      answerBox.focus();
+      liveStatus.innerText = "Keyboard typing active";
+    });
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isRecording = false;
+
+    if (SpeechRec) {
+      recognition = new SpeechRec();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.lang = "en-US";
+
+      recognition.onstart = () => {
+        voiceToggleBtn.classList.add("recording");
+        voiceToggleBtn.innerText = "⏹ Stop Listening";
+        liveStatus.innerText = "Listening... Speak clearly";
+        liveStatus.style.color = "#B33939";
+      };
+
+      recognition.onresult = (e) => {
+        let transcript = "";
+        for (let i = 0; i < e.results.length; i++) {
+          transcript += e.results[i][0].transcript + " ";
+        }
+        answerBox.value = transcript.trim();
+        const words = answerBox.value.trim().split(/\s+/).filter(Boolean).length;
+        wordCounter.innerText = `${words} words`;
+      };
+
+      recognition.onerror = () => { stopListening(); };
+      recognition.onend = () => {
+        if (isRecording) {
+          try { recognition.start(); } catch(e){}
+        } else {
+          voiceToggleBtn.classList.remove("recording");
+          voiceToggleBtn.innerText = "🎙️ Voice Dictation";
+          liveStatus.innerText = "Audio paused.";
+          liveStatus.style.color = "var(--muted)";
+        }
+      };
+    }
+
+    function startListening() {
+      if (!recognition) {
+        alert("Speech recognition is not supported in this browser. Please type your response.");
+        return;
+      }
+      isRecording = true;
+      try { recognition.start(); } catch(e){}
+    }
+
+    function stopListening() {
+      isRecording = false;
+      if (recognition) {
+        try { recognition.stop(); } catch(e){}
+      }
+      voiceToggleBtn.classList.remove("recording");
+      voiceToggleBtn.innerText = "🎙️ Voice Dictation";
+    }
+
+    voiceToggleBtn.addEventListener("click", () => {
+      if (!isRecording) startListening();
+      else stopListening();
+    });
+
+    loadQuestion(qIdx);
+
+    async function handleAnswerSubmission(isSkipped = false) {
+      stopListening();
+      const answer = answerBox.value.trim();
+
+      if (!isSkipped && answer.length < 5) {
+        alert("Please write or speak an answer, or click 'I Don't Know / Skip' to pass this prompt.");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.innerText = isSkipped ? "Skipping..." : "Evaluating...";
+
+      try {
+        const res = await fetch("/api/submit-answer", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            session_id: sessionId,
+            question: questions[qIdx],
+            answer: answer,
+            category: category,
+            is_skipped: isSkipped
+          })
+        });
+        const data = await res.json();
+
+        qIdx++;
+        if (qIdx < totalQ) {
+          loadQuestion(qIdx);
+          submitBtn.disabled = false;
+          submitBtn.innerText = "Submit Answer →";
+        } else {
+          sessionStorage.setItem("latest_metrics", JSON.stringify(data.metrics));
+          window.location.href = "/feedback.html";
+        }
+      } catch (err) {
+        qIdx++;
+        if (qIdx < totalQ) {
+          loadQuestion(qIdx);
+          submitBtn.disabled = false;
+          submitBtn.innerText = "Submit Answer →";
+        } else {
+          window.location.href = "/feedback.html";
+        }
+      }
+    }
+  </script>
+</body>
+</html>

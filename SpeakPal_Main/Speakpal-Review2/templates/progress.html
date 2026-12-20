@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Progress | SpeakPal</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <style>
+    .progress-container {
+      max-width: 1040px;
+      margin: 10px auto 60px;
+      padding: 0 24px;
+    }
+    .metrics-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      margin-bottom: 24px;
+    }
+    .chart-panel {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 4px 18px rgba(63,95,74,.03);
+    }
+    .chart-svg-box {
+      width: 100%;
+      height: 220px;
+      margin: 20px 0 10px;
+    }
+    .empty-progress-box {
+      text-align: center;
+      padding: 45px 20px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .user-nav-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--pale);
+      color: var(--green);
+      display: inline-grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      text-decoration: none;
+      border: 1.5px solid var(--border);
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .user-nav-avatar:hover {
+      background: #DDE8D9;
+      transform: scale(1.05);
+    }
+    @media (max-width: 800px) {
+      .metrics-split { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar dashboard-nav">
+    <a class="logo" href="/index.html"><span class="logo-mark">✦</span>SpeakPal</a>
+    <div class="nav-links">
+      <a href="/dashboard.html">Dashboard</a>
+      <a href="/interview-select.html">Practice</a>
+      <a href="/history.html">History</a>
+      <a class="active" href="/progress.html">Progress</a>
+    </div>
+    <div id="authNavContainer" style="display: flex; align-items: center;">
+      <a id="navLoginBtn" class="btn btn-outline" href="/login.html" style="padding: 7px 16px; font-size: 13px; display: none;">Sign In</a>
+      <a id="navUserAvatar" class="user-nav-avatar" href="/profile.html" title="View Profile">U</a>
+    </div>
+  </nav>
+
+  <div class="back-row">
+    <button class="back-btn" type="button" onclick="window.location.href='/dashboard.html'">← Back</button>
+  </div>
+
+  <main class="progress-container">
+    <div class="page-heading" style="margin-bottom: 24px;">
+      <span class="eyebrow">YOUR PROGRESS</span>
+      <h1 style="font-size: 32px; color: var(--dark); margin: 6px 0;">Keep getting better.</h1>
+      <p style="color: var(--muted); font-size: 14.5px;">Track your interview performance and see your growth across sessions.</p>
+    </div>
+
+    <div class="metrics-split">
+      <div class="panel" style="margin-bottom:0;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px;">
+          <div>
+            <span class="eyebrow">PERFORMANCE TREND</span>
+            <h2 style="font-size: 20px; margin: 4px 0;">Score improvement</h2>
+          </div>
+          <span class="trend" id="improvementBadge">Baseline</span>
+        </div>
+        <p id="sessionSummaryText" style="color: var(--muted); font-size: 13.5px; margin-bottom: 20px;">
+          No practice sessions recorded yet.
+        </p>
+
+        <div style="display: flex; gap: 20px; align-items: baseline;">
+          <div style="font-size: 44px; font-weight: 800; color: var(--green);" id="overallAvgScore">0%</div>
+          <div style="color: var(--muted); font-size: 13px;">
+            <strong style="color: var(--dark); display: block;" id="totalSessionCount">0 Sessions</strong>
+            Overall average score
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom:0;">
+        <span class="eyebrow">CORE COMPETENCIES</span>
+        <h2 style="font-size: 20px; margin: 4px 0 16px;">Current skills</h2>
+
+        <div class="skill">
+          <label>Communication <b id="commScore">0%</b></label>
+          <div class="progress"><i id="commBar" style="width: 0%;"></i></div>
+        </div>
+
+        <div class="skill">
+          <label>Confidence <b id="confScore">0%</b></label>
+          <div class="progress"><i id="confBar" style="width: 0%;"></i></div>
+        </div>
+
+        <div class="skill">
+          <label>Clarity <b id="clarScore">0%</b></label>
+          <div class="progress"><i id="clarBar" style="width: 0%;"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <span class="eyebrow">TRAJECTORY</span>
+          <h2 style="font-size: 20px; margin: 4px 0;">Performance over time</h2>
+        </div>
+        <a href="/interview-select.html" class="btn btn-primary" style="padding: 8px 18px; font-size: 12.5px;">+ Practice Again</a>
+      </div>
+
+      <div id="chartContainer">
+        <div class="empty-progress-box">
+          <p style="margin-bottom: 12px;">Complete your first mock interview to generate your performance trajectory graph.</p>
+          <a href="/interview-select.html" class="btn btn-outline">Start Practice →</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/static/js/script.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      try {
+        const res = await fetch("/api/user-progress");
+        const data = await res.json();
+
+        if (!data.has_data || data.session_count === 0) {
+          return;
+        }
+
+        document.getElementById("overallAvgScore").innerText = `${data.overall_avg}%`;
+        document.getElementById("totalSessionCount").innerText = `${data.session_count} Session${data.session_count > 1 ? 's' : ''}`;
+
+        const impBadge = document.getElementById("improvementBadge");
+        if (data.improvement_pct > 0) {
+          impBadge.innerText = `↑ +${data.improvement_pct}%`;
+          impBadge.style.background = "var(--pale)";
+          impBadge.style.color = "var(--green)";
+        } else if (data.improvement_pct < 0) {
+          impBadge.innerText = `↓ ${data.improvement_pct}%`;
+          impBadge.style.background = "#F9EBEA";
+          impBadge.style.color = "#C0392B";
+        } else {
+          impBadge.innerText = `Baseline`;
+        }
+
+        document.getElementById("sessionSummaryText").innerText = 
+          `Calculated across your last ${data.session_count} evaluated practice session${data.session_count > 1 ? 's' : ''}.`;
+
+        document.getElementById("commScore").innerText = `${data.communication}%`;
+        document.getElementById("commBar").style.width = `${data.communication}%`;
+
+        document.getElementById("confScore").innerText = `${data.confidence}%`;
+        document.getElementById("confBar").style.width = `${data.confidence}%`;
+
+        document.getElementById("clarScore").innerText = `${data.clarity}%`;
+        document.getElementById("clarBar").style.width = `${data.clarity}%`;
+
+        const pts = data.chart_points;
+        if (pts && pts.length > 0) {
+          renderProgressChart(pts);
+        }
+
+      } catch (err) {
+        console.warn("Could not load progress data:", err);
+      }
+    });
+
+    function renderProgressChart(points) {
+      const container = document.getElementById("chartContainer");
+      const width = 900;
+      const height = 200;
+      const padding = 45;
+
+      const numPoints = points.length;
+      const stepX = numPoints > 1 ? (width - padding * 2) / (numPoints - 1) : 0;
+
+      const coordinates = points.map((p, i) => {
+        const x = numPoints === 1 ? width / 2 : padding + (i * stepX);
+        const y = height - padding - ((p.score / 100) * (height - padding * 2));
+        return { x, y, score: p.score, label: p.session_num, date: p.date };
+      });
+
+      let polylinePoints = coordinates.map(c => `${c.x},${c.y}`).join(" ");
+
+      let markersSvg = coordinates.map(c => `
+        <g>
+          <circle cx="${c.x}" cy="${c.y}" r="6" fill="#3F5F4A" stroke="#FFFFFF" stroke-width="2.5" />
+          <text x="${c.x}" y="${c.y - 12}" text-anchor="middle" font-size="12" font-weight="700" fill="#26332B">${c.score}%</text>
+          <text x="${c.x}" y="${height - 12}" text-anchor="middle" font-size="11" font-weight="600" fill="#718078">${c.label}</text>
+        </g>
+      `).join("");
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${width} ${height}" class="chart-svg-box">
+          <line x1="${padding}" y1="${height - padding}" x2="${width - padding}" y2="${height - padding}" stroke="#E8ECE6" stroke-width="1.5" />
+          <line x1="${padding}" y1="${height / 2}" x2="${width - padding}" y2="${height / 2}" stroke="#E8ECE6" stroke-width="1" stroke-dasharray="4 4" />
+          
+          ${numPoints > 1 ? `<polyline fill="none" stroke="#5F8068" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${polylinePoints}" />` : ''}
+
+          ${markersSvg}
+        </svg>
+      `;
+    }
+  </script>
+</body>
+</html>

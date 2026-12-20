@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>User Profile | SpeakPal</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <style>
+    .profile-container {
+      max-width: 1080px;
+      margin: 20px auto 60px;
+      padding: 0 24px;
+    }
+    .profile-layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+    .profile-sidebar, .profile-main-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px 28px;
+      box-shadow: 0 4px 18px rgba(63,95,74,.04);
+    }
+    .avatar-large {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: var(--pale);
+      color: var(--dark);
+      display: grid;
+      place-items: center;
+      font-size: 38px;
+      font-weight: 800;
+      margin: 0 auto 16px;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 4px 14px rgba(63,95,74,0.12);
+    }
+    .sidebar-stat-box {
+      background: var(--pale);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-top: 12px;
+      text-align: left;
+    }
+    .sidebar-stat-box span {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .sidebar-stat-box strong {
+      font-size: 18px;
+      color: var(--dark);
+    }
+    .saved-resume-banner {
+      background: var(--pale);
+      border: 1px solid #D5DFD0;
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 18px;
+    }
+    .form-group-full {
+      grid-column: 1 / -1;
+    }
+    .form-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 6px;
+    }
+    .form-input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      font-size: 14px;
+      color: var(--text);
+      background: #FCFCF9;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-input:focus {
+      border-color: var(--green);
+      background: #FFFFFF;
+    }
+    .form-input[readonly] {
+      background: #F4F6F3;
+      color: #6C7A72;
+      cursor: not-allowed;
+    }
+    .danger-zone {
+      margin-top: 36px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .user-nav-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--pale);
+      color: var(--green);
+      display: inline-grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      text-decoration: none;
+      border: 1.5px solid var(--border);
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .user-nav-avatar:hover {
+      background: #DDE8D9;
+      transform: scale(1.05);
+    }
+    @media(max-width: 860px) {
+      .profile-layout { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .danger-zone { flex-direction: column; gap: 14px; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar dashboard-nav">
+    <a class="logo" href="/index.html"><span class="logo-mark">✦</span>SpeakPal</a>
+    <div class="nav-links">
+      <a href="/dashboard.html">Dashboard</a>
+      <a href="/interview-select.html">Practice</a>
+      <a href="/history.html">History</a>
+      <a href="/progress.html">Progress</a>
+    </div>
+    <div id="authNavContainer" style="display: flex; align-items: center;">
+      <a id="navLoginBtn" class="btn btn-outline" href="/login.html" style="padding: 7px 16px; font-size: 13px; display: none;">Sign In</a>
+      <a id="navUserAvatar" class="user-nav-avatar" href="/profile.html" title="View Profile">U</a>
+    </div>
+  </nav>
+
+  <div class="back-row">
+    <button class="back-btn" type="button" onclick="window.location.href='/dashboard.html'">← Back to Dashboard</button>
+  </div>
+
+  <main class="profile-container">
+    <div class="page-heading" style="margin-bottom: 24px;">
+      <span class="eyebrow">MY PROFILE</span>
+      <h1 style="font-size: 32px; color: var(--dark); margin: 6px 0;">Account & Candidate Details</h1>
+      <p style="color: var(--muted); font-size: 14.5px;">Manage your candidate information, resume skills, and active credentials.</p>
+    </div>
+
+    <div class="profile-layout">
+      <aside class="profile-sidebar" style="text-align: center;">
+        <div class="avatar-large" id="profileBigAvatar">U</div>
+        <h2 id="sidebarName" style="font-size: 22px; color: var(--dark); margin-bottom: 4px;">Candidate</h2>
+        <p id="sidebarRole" style="font-size: 13px; color: var(--muted); margin-bottom: 20px;">Interview Candidate</p>
+
+        <div class="sidebar-stat-box">
+          <span>Interviews Completed</span>
+          <strong id="sidebarInterviews">0 completed</strong>
+        </div>
+
+        <div class="sidebar-stat-box">
+          <span>Average Performance</span>
+          <strong id="sidebarAvgScore">0%</strong>
+        </div>
+
+        <div class="sidebar-stat-box">
+          <span>Questions Practiced</span>
+          <strong id="sidebarQuestions">0</strong>
+        </div>
+
+        <div style="margin-top: 24px;">
+          <a href="/interview-select.html" class="btn btn-primary full">Start New Practice →</a>
+        </div>
+      </aside>
+
+      <div class="profile-main-card">
+        <h2 style="font-size: 20px; color: var(--dark); margin-bottom: 4px;">Personal Information</h2>
+        <p style="font-size: 13px; color: var(--muted); margin-bottom: 20px;">Update your personal details to customize your interview evaluations.</p>
+
+        <div id="savedResumeBlock" style="display:none;" class="saved-resume-banner">
+          <div>
+            <strong style="color:var(--dark); font-size:13.5px; display:block;" id="resumeNameText">Stored Resume: resume.pdf</strong>
+            <small style="color:var(--muted); font-size:12px;" id="resumeSkillsText">Detected Skills: Python, SQL, REST</small>
+          </div>
+          <button type="button" class="btn btn-outline" onclick="practiceFromStoredResume()" style="padding:7px 14px; font-size:12px;">
+            Practice Suggested Track →
+          </button>
+        </div>
+
+        <form id="profileForm">
+          <div class="form-grid">
+            <div>
+              <label class="form-label" for="profileName">Full Name</label>
+              <input type="text" id="profileName" class="form-input" required placeholder="Your full name">
+            </div>
+
+            <div>
+              <label class="form-label" for="profileEmail">Email Address</label>
+              <input type="email" id="profileEmail" class="form-input" readonly title="Registered email address cannot be edited">
+            </div>
+
+            <div>
+              <label class="form-label" for="profilePhone">Phone Number</label>
+              <input type="tel" id="profilePhone" class="form-input" placeholder="+1 (555) 000-0000">
+            </div>
+
+            <div>
+              <label class="form-label" for="profileRole">Target Role</label>
+              <input type="text" id="profileRole" class="form-input" placeholder="e.g. Software Engineer, Data Scientist">
+            </div>
+
+            <div class="form-group-full">
+              <label class="form-label" for="profileBio">Professional Summary / Bio</label>
+              <textarea id="profileBio" class="form-input" rows="3" style="resize: vertical;" placeholder="Brief background or areas you are focusing on..."></textarea>
+            </div>
+          </div>
+
+          <div style="margin-top: 24px; text-align: right;">
+            <button type="submit" id="saveProfileBtn" class="btn btn-primary" style="padding: 12px 28px;">Save Changes ✓</button>
+          </div>
+        </form>
+
+        <div class="danger-zone">
+          <div>
+            <strong style="color: var(--dark); font-size: 14.5px; display: block;">Session Management</strong>
+            <p style="color: var(--muted); font-size: 12.5px; margin-top: 2px;">Sign out of this session to switch candidate accounts securely.</p>
+          </div>
+          <a href="/logout" class="btn btn-outline" style="border-color: #B33939; color: #B33939; font-weight: 700; padding: 10px 22px;">
+            Log Out ⎋
+          </a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/static/js/script.js"></script>
+  <script>
+    let userSuggestedTrack = "Technical";
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      try {
+        const res = await fetch("/api/user-profile");
+        const data = await res.json();
+
+        const displayName = data.name || "Candidate";
+        const displayEmail = data.email || "";
+        const initial = displayName.charAt(0).toUpperCase();
+
+        document.getElementById("profileBigAvatar").innerText = initial;
+        document.getElementById("sidebarName").innerText = displayName;
+        document.getElementById("sidebarRole").innerText = data.role || "Interview Candidate";
+
+        const count = data.interviews_count || 0;
+        document.getElementById("sidebarInterviews").innerText = `${count} completed`;
+        document.getElementById("sidebarAvgScore").innerText = `${data.avg_score || 0}%`;
+        document.getElementById("sidebarQuestions").innerText = `${data.questions_count || 0}`;
+
+        document.getElementById("profileName").value = displayName;
+        document.getElementById("profileEmail").value = displayEmail;
+        document.getElementById("profilePhone").value = data.phone || "";
+        document.getElementById("profileRole").value = data.role || "";
+        document.getElementById("profileBio").value = data.bio || "";
+
+        if (data.resume_filename) {
+          document.getElementById("savedResumeBlock").style.display = "flex";
+          document.getElementById("resumeNameText").innerText = `Stored Resume: ${data.resume_filename}`;
+          document.getElementById("resumeSkillsText").innerText = `Skills: ${data.resume_skills || 'General Tech'}`;
+          userSuggestedTrack = data.suggested_track || "Technical";
+        }
+      } catch (err) {
+        console.warn("Could not load user profile:", err);
+      }
+    });
+
+    function practiceFromStoredResume() {
+      sessionStorage.setItem("suggested_interview_category", userSuggestedTrack);
+      window.location.href = "/interview-select.html";
+    }
+
+    document.getElementById("profileForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const saveBtn = document.getElementById("saveProfileBtn");
+      saveBtn.disabled = true;
+      saveBtn.innerText = "Saving...";
+
+      const updatedData = {
+        name: document.getElementById("profileName").value.trim(),
+        phone: document.getElementById("profilePhone").value.trim(),
+        role: document.getElementById("profileRole").value.trim(),
+        bio: document.getElementById("profileBio").value.trim()
+      };
+
+      try {
+        const res = await fetch("/api/user-profile", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(updatedData)
+        });
+        const result = await res.json();
+
+        if (result.success) {
+          showNotification("Profile updated successfully!");
+          document.getElementById("sidebarName").innerText = updatedData.name;
+          document.getElementById("sidebarRole").innerText = updatedData.role || "Interview Candidate";
+          const initial = updatedData.name.charAt(0).toUpperCase();
+          document.getElementById("profileBigAvatar").innerText = initial;
+          const navAv = document.getElementById("navUserAvatar");
+          if (navAv) navAv.innerText = initial;
+        } else {
+          showNotification("Failed to update profile.", "error");
+        }
+      } catch (err) {
+        showNotification("Server error saving profile.", "error");
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.innerText = "Save Changes ✓";
+      }
+    });
+  </script>
+</body>
+</html>

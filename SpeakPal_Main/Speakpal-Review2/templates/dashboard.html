@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Dashboard | SpeakPal</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <style>
+    .empty-state {
+      text-align: center;
+      padding: 30px 15px;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+    .user-nav-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--pale);
+      color: var(--green);
+      display: inline-grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      text-decoration: none;
+      border: 1.5px solid var(--border);
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .user-nav-avatar:hover {
+      background: #DDE8D9;
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+  <!-- Standard Top Navigation Bar -->
+  <nav class="navbar dashboard-nav">
+    <a class="logo" href="/index.html"><span class="logo-mark">✦</span>SpeakPal</a>
+    <div class="nav-links">
+      <a class="active" href="/dashboard.html">Dashboard</a>
+      <a href="/interview-select.html">Practice</a>
+      <a href="/history.html">History</a>
+      <a href="/progress.html">Progress</a>
+    </div>
+
+    <!-- Right Corner Dynamic User Profile Block -->
+    <div id="authNavContainer" style="display: flex; align-items: center;">
+      <a id="navLoginBtn" class="btn btn-outline" href="/login.html" style="padding: 7px 16px; font-size: 13px; display: none;">Sign In</a>
+      <a id="navUserAvatar" class="user-nav-avatar" href="/profile.html" title="View Profile">U</a>
+    </div>
+  </nav>
+
+  <div class="back-row">
+    <button class="back-btn" type="button" onclick="window.location.href='/index.html'">← Back</button>
+  </div>
+
+  <main class="dashboard">
+    <div class="welcome">
+      <div>
+        <span class="eyebrow">YOUR DASHBOARD</span>
+        <h1 id="welcomeUser">Welcome 👋</h1>
+        <p>Ready to start your interview practice journey?</p>
+      </div>
+      <a class="btn btn-primary" href="/interview-select.html">+ New Practice</a>
+    </div>
+
+    <!-- Live Stat Cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span>Interviews</span>
+        <strong id="statInterviews">00</strong>
+        <small id="statInterviewsNote">No sessions yet</small>
+      </div>
+      <div class="stat-card">
+        <span>Average Score</span>
+        <strong id="statAvgScore">0%</strong>
+        <small id="statScoreNote">Start practice to evaluate</small>
+      </div>
+      <div class="stat-card">
+        <span>Questions</span>
+        <strong id="statQuestions">0</strong>
+        <small id="statQuestionsNote">0 answers recorded</small>
+      </div>
+    </div>
+
+    <div class="dashboard-grid">
+      <section class="panel practice-panel">
+        <div>
+          <span class="eyebrow">PRACTICE</span>
+          <h2>Ready for your mock interview?</h2>
+          <p>Choose an interview domain and SpeakPal's AI will evaluate your responses in real time.</p>
+        </div>
+        <a class="btn btn-primary" href="/interview-select.html">Start Now →</a>
+      </section>
+
+      <!-- Live Skills Progress -->
+      <section class="panel">
+        <div class="panel-title">
+          <div>
+            <span class="eyebrow">PERFORMANCE</span>
+            <h2>Your skills</h2>
+          </div>
+          <a href="/progress.html">View all →</a>
+        </div>
+        <div class="skill">
+          <label>Communication <b id="commScore">0%</b></label>
+          <div class="progress"><i id="commBar" style="width:0%"></i></div>
+        </div>
+        <div class="skill">
+          <label>Confidence <b id="confScore">0%</b></label>
+          <div class="progress"><i id="confBar" style="width:0%"></i></div>
+        </div>
+        <div class="skill">
+          <label>Clarity <b id="clarScore">0%</b></label>
+          <div class="progress"><i id="clarBar" style="width:0%"></i></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Practice History -->
+    <section class="panel recent">
+      <div class="panel-title">
+        <div>
+          <span class="eyebrow">RECENT ACTIVITY</span>
+          <h2>Practice history</h2>
+        </div>
+      </div>
+      <div id="historyContainer">
+        <div class="empty-state">No interview sessions completed yet. Click <strong>+ New Practice</strong> above to begin!</div>
+      </div>
+    </section>
+
+    <!-- Review Features -->
+    <div class="review-features">
+      <section class="feature-card review-feature">
+        <div>
+          <span class="eyebrow">RESUME PERSONALIZATION</span>
+          <h2>Practice from your resume 📄</h2>
+          <p>Upload your resume so future AI practice can focus on your skills, projects and experience.</p>
+        </div>
+        <a class="btn btn-primary" href="/resume.html">Upload Resume →</a>
+      </section>
+
+      <section class="feature-card review-feature">
+        <div>
+          <span class="eyebrow">VOICE PRACTICE</span>
+          <h2>Practice by speaking 🎙️</h2>
+          <p>Answer interview questions with your voice and review the captured transcript.</p>
+        </div>
+        <a class="btn btn-primary" href="/voice-interview.html">Try Voice Practice →</a>
+      </section>
+    </div>
+
+    <section class="feature-card review-feature" style="margin-top:18px">
+      <div>
+        <span class="eyebrow">MY PROFILE</span>
+        <h2>Manage your profile & progress</h2>
+        <p>Change your profile details, view your interview history, and manage your account.</p>
+      </div>
+      <a class="btn btn-outline" href="/profile.html">Open Profile →</a>
+    </section>
+  </main>
+
+  <script src="/static/js/script.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      try {
+        const res = await fetch("/api/user-stats");
+        const data = await res.json();
+
+        const loginBtn = document.getElementById("navLoginBtn");
+        const avatarLink = document.getElementById("navUserAvatar");
+
+        // Dynamic Profile Avatar logic:
+        if (data.name && data.name !== "Candidate" && data.name !== "User") {
+          // Candidate is authenticated
+          const initial = data.name.trim().charAt(0).toUpperCase();
+          avatarLink.innerText = initial;
+          avatarLink.title = `${data.name} (View Profile)`;
+          avatarLink.style.display = "inline-grid";
+          loginBtn.style.display = "none";
+
+          document.getElementById("welcomeUser").innerText = `Good day, ${data.name} 👋`;
+        } else {
+          // If no active candidate session exists
+          loginBtn.style.display = "inline-block";
+          avatarLink.style.display = "none";
+        }
+
+        // 2. Metrics & Dynamic Stat Cards
+        const count = data.interviews_count || 0;
+        document.getElementById("statInterviews").innerText = count < 10 ? `0${count}` : count;
+        if (count > 0) {
+          document.getElementById("statInterviewsNote").innerText = `${count} session${count > 1 ? 's' : ''} completed`;
+        }
+
+        const avg = data.avg_score || 0;
+        document.getElementById("statAvgScore").innerText = `${avg}%`;
+        if (avg > 0) {
+          document.getElementById("statScoreNote").innerText = "Overall average";
+        }
+
+        const qCount = data.questions_count || 0;
+        document.getElementById("statQuestions").innerText = qCount;
+        if (qCount > 0) {
+          document.getElementById("statQuestionsNote").innerText = `Across ${count} sessions`;
+        }
+
+        // 3. Dynamic Skill Progress Bars
+        const comm = data.communication || 0;
+        document.getElementById("commScore").innerText = `${comm}%`;
+        document.getElementById("commBar").style.width = `${comm}%`;
+
+        const conf = data.confidence || 0;
+        document.getElementById("confScore").innerText = `${conf}%`;
+        document.getElementById("confBar").style.width = `${conf}%`;
+
+        const clar = data.clarity || 0;
+        document.getElementById("clarScore").innerText = `${clar}%`;
+        document.getElementById("clarBar").style.width = `${clar}%`;
+
+        // 4. Activity History Rows
+        const histContainer = document.getElementById("historyContainer");
+        if (data.history && data.history.length > 0) {
+          histContainer.innerHTML = "";
+          data.history.forEach(item => {
+            const row = document.createElement("div");
+            row.className = "activity";
+            row.innerHTML = `
+              <span class="activity-icon">🎤</span>
+              <div>
+                <strong>${item.category} Mock Interview</strong>
+                <small>${item.date} · ${item.questions} questions</small>
+              </div>
+              <b>${item.score}%</b>
+            `;
+            histContainer.appendChild(row);
+          });
+        }
+      } catch (err) {
+        console.warn("Could not load dynamic user stats, using initial state:", err);
+      }
+    });
+
+    // Verification check for step success
+    function verifyAvatarRendered() {
+      const avatar = document.getElementById("navUserAvatar");
+      return avatar && avatar.style.display !== "none" && avatar.innerText.length === 1;
+    }
+  </script>
+</body>
+</html>

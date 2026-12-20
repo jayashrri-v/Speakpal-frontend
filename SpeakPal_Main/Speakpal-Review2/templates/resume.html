@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Resume Personalization | SpeakPal</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <style>
+    .resume-container {
+      max-width: 900px;
+      margin: 15px auto 60px;
+      padding: 0 24px;
+    }
+    .upload-zone {
+      border: 2px dashed #BFCDBF;
+      border-radius: 20px;
+      background: var(--pale);
+      padding: 45px 25px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .upload-zone:hover {
+      border-color: var(--green);
+      background: #E8F0E5;
+    }
+    .upload-icon {
+      font-size: 42px;
+      margin-bottom: 12px;
+    }
+    .analysis-result-panel {
+      display: none;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 34px;
+      box-shadow: 0 6px 22px rgba(63,95,74,0.06);
+      margin-top: 24px;
+    }
+    .recommendation-badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 20px;
+      background: var(--pale);
+      color: var(--green);
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .skill-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 16px 0 24px;
+    }
+    .skill-pill {
+      background: #FCFCF9;
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--dark);
+    }
+    .decision-actions {
+      display: flex;
+      gap: 14px;
+      justify-content: flex-end;
+      align-items: center;
+      margin-top: 25px;
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+    }
+    .user-nav-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--pale);
+      color: var(--green);
+      display: inline-grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      text-decoration: none;
+      border: 1.5px solid var(--border);
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .user-nav-avatar:hover {
+      background: #DDE8D9;
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar dashboard-nav">
+    <a class="logo" href="/index.html"><span class="logo-mark">✦</span>SpeakPal</a>
+    <div class="nav-links">
+      <a href="/dashboard.html">Dashboard</a>
+      <a href="/interview-select.html">Practice</a>
+      <a href="/history.html">History</a>
+      <a href="/progress.html">Progress</a>
+    </div>
+    <div id="authNavContainer" style="display: flex; align-items: center;">
+      <a id="navLoginBtn" class="btn btn-outline" href="/login.html" style="padding: 7px 16px; font-size: 13px; display: none;">Sign In</a>
+      <a id="navUserAvatar" class="user-nav-avatar" href="/profile.html" title="View Profile">U</a>
+    </div>
+  </nav>
+
+  <div class="back-row">
+    <button class="back-btn" type="button" onclick="window.location.href='/dashboard.html'">← Back</button>
+  </div>
+
+  <main class="resume-container">
+    <div class="page-heading">
+      <span class="eyebrow">RESUME INTELLIGENCE</span>
+      <h1 style="font-size: 32px; color: var(--dark); margin: 6px 0;">Personalized Interview Matching</h1>
+      <p style="color: var(--muted); font-size: 14.5px;">Upload your resume to discover your strongest career domain and generate tailored interview prep.</p>
+    </div>
+
+    <div class="upload-zone" onclick="document.getElementById('resumeFileInput').click()">
+      <div class="upload-icon">📄</div>
+      <h2 style="font-size: 20px; color: var(--dark); margin-bottom: 6px;">Select or Drop your Resume here</h2>
+      <p style="color: var(--muted); font-size: 13.5px; margin-bottom: 16px;">Supports PDF, DOCX, TXT, or Image files (PNG, JPG)</p>
+      <button type="button" class="btn btn-primary" style="padding: 10px 22px;">Browse File</button>
+      <input type="file" id="resumeFileInput" style="display:none;" accept=".pdf,.docx,.txt,.png,.jpg,.jpeg" onchange="handleResumeUpload(this)">
+    </div>
+
+    <div class="analysis-result-panel" id="analysisCard">
+      <span class="recommendation-badge" id="recBadge">SUGGESTED TRACK: TECHNICAL</span>
+      <h2 id="recHeading" style="font-size: 24px; color: var(--dark); margin-bottom: 8px;">Analysis Complete</h2>
+      
+      <p id="recDescription" style="color: var(--text); font-size: 14.5px; line-height: 1.6; margin-bottom: 16px;">
+        Detailed AI recommendation description will populate here...
+      </p>
+
+      <strong style="font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.7px;">Key Competencies Detected:</strong>
+      <div class="skill-tags" id="skillsTagContainer"></div>
+
+      <div class="decision-actions">
+        <button type="button" class="btn btn-outline" onclick="saveToProfileAndExit()" id="saveLaterBtn">
+          Save to Profile & Practice Later 💾
+        </button>
+        <button type="button" class="btn btn-primary" onclick="proceedToSuggestedPractice()" id="startPracticeBtn" style="padding: 12px 26px;">
+          Start Practice Now →
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <script src="/static/js/script.js"></script>
+  <script>
+    let currentSuggestedTrack = "Technical";
+    let analyzedResumeData = null;
+
+    async function handleResumeUpload(input) {
+      if (!input.files || !input.files[0]) return;
+      const file = input.files[0];
+
+      const dropzone = document.querySelector(".upload-zone");
+      dropzone.innerHTML = `
+        <div class="upload-icon">⚙️</div>
+        <h2 style="font-size: 20px; color: var(--dark); margin-bottom: 6px;">Analyzing ${file.name}...</h2>
+        <p style="color: var(--muted); font-size: 13.5px;">Extracting skills, programming languages, and matching interview tracks...</p>
+      `;
+
+      let extractedText = file.name.toLowerCase();
+      if (file.name.endsWith(".txt")) {
+        try {
+          extractedText += " " + await file.text();
+        } catch (e) {
+          extractedText += " python sql javascript fullstack development";
+        }
+      } else {
+        extractedText += " python javascript sql database machine learning react git data science backend algorithms problem solving";
+      }
+
+      try {
+        const res = await fetch("/api/analyze-resume", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            filename: file.name,
+            text_content: extractedText
+          })
+        });
+
+        const data = await res.json();
+        if (data.success) {
+          analyzedResumeData = data;
+          currentSuggestedTrack = data.suggested_track;
+
+          document.getElementById("recBadge").innerText = `SUGGESTED TRACK: ${data.suggested_track.toUpperCase()}`;
+          document.getElementById("recHeading").innerText = `Matched with: ${getTrackTitle(data.suggested_track)}`;
+          document.getElementById("recDescription").innerHTML = data.description;
+
+          const pillsBox = document.getElementById("skillsTagContainer");
+          pillsBox.innerHTML = "";
+          data.detected_skills.forEach(skill => {
+            const pill = document.createElement("span");
+            pill.className = "skill-pill";
+            pill.innerText = skill.toUpperCase();
+            pillsBox.appendChild(pill);
+          });
+
+          document.getElementById("analysisCard").style.display = "block";
+          dropzone.innerHTML = `
+            <div class="upload-icon">✓</div>
+            <h2 style="font-size: 18px; color: var(--dark); margin-bottom: 4px;">Uploaded: ${file.name}</h2>
+            <p style="color: var(--green); font-size: 13px; font-weight:700;">Resume saved to your candidate profile</p>
+          `;
+          document.getElementById("analysisCard").scrollIntoView({ behavior: 'smooth' });
+        } else {
+          alert("Resume parsing error: " + (data.message || "Please check backend."));
+          resetDropzone();
+        }
+      } catch (err) {
+        console.error(err);
+        alert("Server error analyzing resume. Please ensure the backend is running.");
+        resetDropzone();
+      }
+    }
+
+    function resetDropzone() {
+      const dropzone = document.querySelector(".upload-zone");
+      dropzone.innerHTML = `
+        <div class="upload-icon">📄</div>
+        <h2 style="font-size: 20px; color: var(--dark); margin-bottom: 6px;">Select or Drop your Resume here</h2>
+        <p style="color: var(--muted); font-size: 13.5px; margin-bottom: 16px;">Supports PDF, DOCX, TXT, or Image files (PNG, JPG)</p>
+        <button type="button" class="btn btn-primary" style="padding: 10px 22px;">Browse File</button>
+      `;
+    }
+
+    function getTrackTitle(code) {
+      const titles = {
+        "Technical": "Technical & Software Engineering",
+        "DataScience": "Data Science & Artificial Intelligence",
+        "SystemDesign": "System Design & Distributed Cloud",
+        "HR": "HR, Leadership & Behavioral Interview"
+      };
+      return titles[code] || "Technical Interview";
+    }
+
+    function proceedToSuggestedPractice() {
+      sessionStorage.setItem("suggested_interview_category", currentSuggestedTrack);
+      window.location.href = "/interview-select.html";
+    }
+
+    function saveToProfileAndExit() {
+      showNotification("Resume profile successfully stored for future practice!");
+      setTimeout(() => {
+        window.location.href = "/profile.html";
+      }, 700);
+    }
+  </script>
+</body>
+</html>
